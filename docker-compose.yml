@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  textbook-generation-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=sqlite:///./textbook_generation.db
+    volumes:
+      - ./textbook_generation.db:/app/textbook_generation.db  # Persist database
+      - ./logs:/app/logs  # Persist logs
+    restart: unless-stopped
+
+volumes:
+  db_data:

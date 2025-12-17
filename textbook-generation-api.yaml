@@ -1,0 +1,357 @@
+openapi: 3.0.3
+info:
+  title: Textbook Generation API
+  description: API for generating, customizing, and exporting textbooks
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Development server
+paths:
+  /api/textbooks/:
+    post:
+      summary: Create a new textbook
+      description: Initiates the generation of a new textbook based on provided topics and requirements
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextbookCreateRequest'
+      responses:
+        '201':
+          description: Textbook creation initiated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TextbookResponse'
+        '400':
+          description: Invalid input parameters
+        '500':
+          description: Internal server error
+  /api/textbooks/{id}:
+    get:
+      summary: Get textbook details
+      description: Retrieve detailed information about a specific textbook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Textbook ID
+      responses:
+        '200':
+          description: Textbook details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TextbookResponse'
+        '404':
+          description: Textbook not found
+        '500':
+          description: Internal server error
+    put:
+      summary: Update textbook details
+      description: Update basic information about a textbook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Textbook ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextbookUpdateRequest'
+      responses:
+        '200':
+          description: Textbook updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TextbookResponse'
+        '404':
+          description: Textbook not found
+        '500':
+          description: Internal server error
+  /api/textbooks/{id}/customize:
+    put:
+      summary: Customize textbook content
+      description: Modify the structure and content of an existing textbook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Textbook ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextbookCustomizationRequest'
+      responses:
+        '200':
+          description: Textbook customized successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TextbookResponse'
+        '404':
+          description: Textbook not found
+        '500':
+          description: Internal server error
+  /api/textbooks/{id}/export:
+    get:
+      summary: Export textbook
+      description: Export the textbook in the specified format
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Textbook ID
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [pdf, epub, html]
+          description: Export format
+      responses:
+        '200':
+          description: Textbook exported successfully
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Textbook not found
+        '400':
+          description: Invalid format specified
+        '500':
+          description: Internal server error
+  /api/textbooks/{id}/chapters:
+    get:
+      summary: Get textbook chapters
+      description: Retrieve all chapters of a specific textbook
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Textbook ID
+      responses:
+        '200':
+          description: Chapters retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChapterResponse'
+        '404':
+          description: Textbook not found
+        '500':
+          description: Internal server error
+  /api/textbooks/{id}/chapters/{chapter_id}:
+    put:
+      summary: Update a specific chapter
+      description: Modify the content of a specific chapter
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Textbook ID
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Chapter ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChapterUpdateRequest'
+      responses:
+        '200':
+          description: Chapter updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChapterResponse'
+        '404':
+          description: Textbook or chapter not found
+        '500':
+          description: Internal server error
+components:
+  schemas:
+    TextbookCreateRequest:
+      type: object
+      required:
+        - title
+        - topics
+        - target_audience
+      properties:
+        title:
+          type: string
+          description: Title of the textbook
+          example: "Introduction to Computer Science"
+        topics:
+          type: array
+          items:
+            type: string
+          description: List of topics to include in the textbook
+          example: ["Algorithms", "Data Structures", "Programming Fundamentals"]
+        learning_objectives:
+          type: array
+          items:
+            type: string
+          description: Learning objectives for the textbook
+          example: ["Understand basic algorithms", "Learn data structure concepts"]
+        target_audience:
+          type: string
+          description: Target audience level
+          enum: [elementary, middle_school, high_school, undergraduate, graduate, professional]
+          example: "undergraduate"
+        description:
+          type: string
+          description: Brief description of the textbook
+          example: "A comprehensive introduction to computer science concepts"
+    TextbookUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Updated title of the textbook
+        description:
+          type: string
+          description: Updated description of the textbook
+    TextbookCustomizationRequest:
+      type: object
+      properties:
+        chapters:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChapterCustomization'
+        reorder:
+          type: array
+          items:
+            type: string
+          description: New order of chapter IDs
+    ChapterCustomization:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Chapter ID to customize
+        title:
+          type: string
+          description: New title for the chapter
+        content:
+          type: string
+          description: New content for the chapter
+    TextbookResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the textbook
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        title:
+          type: string
+          description: Title of the textbook
+          example: "Introduction to Computer Science"
+        description:
+          type: string
+          description: Brief description of the textbook
+          example: "A comprehensive introduction to computer science concepts"
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when textbook was created
+          example: "2023-12-16T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when textbook was last modified
+          example: "2023-12-16T10:05:00Z"
+        status:
+          type: string
+          enum: [draft, generating, complete, error]
+          description: Current status of the textbook
+          example: "complete"
+        target_audience_level:
+          type: string
+          description: Educational level of the target audience
+          example: "undergraduate"
+        readability_score:
+          type: number
+          format: float
+          description: Calculated readability score
+          example: 8.5
+        chapter_count:
+          type: integer
+          description: Number of chapters in the textbook
+          example: 12
+    ChapterResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the chapter
+          example: "123e4567-e89b-12d3-a456-426614174001"
+        textbook_id:
+          type: string
+          description: Reference to parent textbook
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        title:
+          type: string
+          description: Title of the chapter
+          example: "Introduction to Algorithms"
+        position:
+          type: integer
+          description: Order of the chapter in the textbook
+          example: 1
+        content:
+          type: string
+          description: Main content of the chapter
+          example: "Algorithms are step-by-step procedures..."
+        learning_objectives:
+          type: array
+          items:
+            type: string
+          description: Learning objectives for this chapter
+          example: ["Understand what an algorithm is", "Learn to analyze algorithm efficiency"]
+        created_at:
+          type: string
+          format: date-time
+          description: Timestamp when chapter was created
+          example: "2023-12-16T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Timestamp when chapter was last modified
+          example: "2023-12-16T10:02:00Z"
+    ChapterUpdateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          description: New title for the chapter
+          example: "Enhanced Introduction to Algorithms"
+        content:
+          type: string
+          description: New content for the chapter
+          example: "Updated content about algorithms..."
